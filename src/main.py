@@ -1,6 +1,9 @@
 import argparse
 import sys
 from lark import Lark
+from lark import Transformer
+import xml.etree.ElementTree as ET
+
 
 
 grammar = r"""
@@ -34,13 +37,17 @@ from lark import Transformer
 
 class EvalTransformer(Transformer):
     def __init__(self):
+        super().__init__()
         self.constants = {}
 
-    def number(self, items):
-        return float(items[0])
+    def start(self, items):
+        return items[-1]
 
-    def array(self, items):
-        return items
+    def statement(self, items):
+        return items[0]
+
+    def value(self, items):
+        return items[0]
 
     def def_stmt(self, items):
         name = items[0]
@@ -48,24 +55,21 @@ class EvalTransformer(Transformer):
         self.constants[name] = value
         return None
 
-    def NAME(self, token):
-        return str(token)
-
     def var_ref(self, items):
         name = items[0]
         if name not in self.constants:
             raise ValueError(f"Undefined constant: {name}")
         return self.constants[name]
 
-    def statement(self, items):
-        return items[0]
+    def array(self, items):
+        return items
 
-    def start(self, items):
-        # возвращаем последнее значение (основная конфигурация)
-        return items[-1]
+    def number(self, items):
+        return float(items[0])
 
+    def NAME(self, token):
+        return str(token)
 
-import xml.etree.ElementTree as ET
 
 
 def value_to_xml(value):
@@ -78,6 +82,7 @@ def value_to_xml(value):
         elem = ET.Element("number")
         elem.text = str(value)
         return elem
+
 
 
 def main():
@@ -103,8 +108,6 @@ def main():
     tree_xml.write(args.output, encoding="utf-8", xml_declaration=True)
 
     print(f"XML saved to {args.output}")
-
-
 
 
 if __name__ == "__main__":
