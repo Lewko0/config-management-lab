@@ -1,4 +1,18 @@
 import argparse
+import sys
+from lark import Lark
+
+
+grammar = r"""
+    start: number
+
+    number: SIGNED_NUMBER
+
+    %import common.SIGNED_NUMBER
+    %import common.WS
+    %ignore WS
+"""
+
 
 def main():
     parser = argparse.ArgumentParser(
@@ -12,8 +26,13 @@ def main():
 
     args = parser.parse_args()
 
-    print("Программа запущена")
-    print(f"Выходной файл: {args.output}")
+    text = sys.stdin.read()
+
+    parser_lark = Lark(grammar, start="start")
+    tree = parser_lark.parse(text)
+
+    print(tree.pretty())
+
 
 if __name__ == "__main__":
     main()
