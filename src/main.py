@@ -4,9 +4,14 @@ from lark import Lark
 
 
 grammar = r"""
-    start: number
+    start: value
+
+    value: number
+         | array
 
     number: SIGNED_NUMBER
+
+    array: "[" [value ("," value)*] "]"
 
     %import common.SIGNED_NUMBER
     %import common.WS
